@@ -1,0 +1,8 @@
+Segment,% of customers,% of revenue,Avg. days since last order
+Champions,20.10%,32.40%,59
+Needs Attention,18.80%,22.50%,210
+At Risk,12.40%,17.60%,351
+Loyal Customers,18.30%,13.60%,62
+Hibernating / Lost,12.60%,7.10%,364
+Promising / New,11.80%,4.50%,70
+Other,6.10%,2.30%,210

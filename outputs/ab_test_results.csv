@@ -1,0 +1,2 @@
+control_n,variant_n,control_conv_rate,variant_conv_rate,absolute_lift,relative_lift_pct,z_stat,p_value,ci_95_low,ci_95_high,significant_at_05,projected_incremental_revenue
+743,757,0.0821,0.1057,0.0236,28.72,1.565,0.1177,-0.0059,0.0531,False,6638.0

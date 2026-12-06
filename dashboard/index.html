@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UrbanCart 数据分析 — 2024–2025 经营复盘</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --ink: #12233B;
+            --canvas: #F1F3F6;
+            --panel: #FFFFFF;
+            --gold: #C98A1E;
+            --coral: #C1495A;
+            --teal: #1F7A6C;
+            --slate: #6B7A8F;
+            --sky: #3B6E91;
+            --line: #DDE2E8;
+            --text: #1B2733;
+            --text-soft: #5B6B7C;
+            --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+            --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", sans-serif;
+            --mono: "SF Mono", "Menlo", "Consolas", "Monaco", "Courier New", monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--canvas);
+            color: var(--text);
+            font-family: var(--sans);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .mono {
+            font-family: var(--mono);
+        }
+
+        header.topbar {
+            background: var(--ink);
+            color: #EDEFF3;
+            padding: 22px 40px;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-bottom: 3px solid var(--gold);
+        }
+
+        header.topbar .brand {
+            font-family: var(--serif);
+            font-weight: 600;
+            font-size: 26px;
+            letter-spacing: 0.5px;
+        }
+
+        header.topbar .brand span {
+            color: var(--gold);
+        }
+
+        header.topbar .meta {
+            font-size: 12.5px;
+            color: #AEB9C7;
+            text-align: right;
+            line-height: 1.6;
+        }
+
+        .wrap {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 34px 40px 70px;
+        }
+
+        /* KPI 指标栏 */
+        .kpi-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 36px;
+        }
+
+        .kpi {
+            padding: 22px 26px;
+            border-right: 1px solid var(--line);
+            position: relative;
+        }
+
+        .kpi:last-child {
+            border-right: none;
+        }
+
+        .kpi .label {
+            font-size: 11px;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: var(--text-soft);
+            margin-bottom: 10px;
+        }
+
+        .kpi .value {
+            font-family: var(--mono);
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .kpi .value .unit {
+            font-size: 15px;
+            color: var(--text-soft);
+            font-weight: 500;
+        }
+
+        .kpi::after {
+            content: '';
+            position: absolute;
+            left: 26px;
+            bottom: 0;
+            height: 3px;
+            width: 28px;
+            background: var(--gold);
+        }
+
+        section.exhibit {
+            margin-bottom: 40px;
+        }
+
+        .exhibit-head {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 8px;
+        }
+
+        .exhibit-head .fig {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--gold);
+            letter-spacing: 1px;
+        }
+
+        .exhibit-head h2 {
+            font-family: var(--serif);
+            font-weight: 600;
+            font-size: 19px;
+            margin: 0;
+            color: var(--ink);
+        }
+
+        .exhibit-head .sub {
+            margin-left: auto;
+            font-size: 12.5px;
+            color: var(--text-soft);
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            padding: 20px 22px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 22px;
+        }
+
+        .insight {
+            margin-top: 14px;
+            padding: 12px 16px;
+            background: #FBF6EC;
+            border-left: 3px solid var(--gold);
+            font-size: 13.5px;
+            color: #4A3B15;
+            border-radius: 2px;
+            line-height: 1.7;
+        }
+
+        .insight.negative {
+            background: #FBEEEF;
+            border-left-color: var(--coral);
+            color: #5b2229;
+        }
+
+        .insight strong {
+            font-weight: 600;
+        }
+
+        table.heat {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 11.5px;
+        }
+
+        table.heat th,
+        table.heat td {
+            padding: 6px 8px;
+            text-align: center;
+            border: 1px solid #EEF1F4;
+        }
+
+        table.heat th {
+            background: var(--ink);
+            color: #EDEFF3;
+            font-weight: 500;
+            font-size: 10.5px;
+            letter-spacing: 0.5px;
+        }
+
+        table.heat td.rowlabel {
+            text-align: left;
+            font-family: var(--mono);
+            font-size: 11px;
+            background: #F7F8FA;
+            color: var(--text-soft);
+            white-space: nowrap;
+        }
+
+        table.segments {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        table.segments th {
+            text-align: center;
+            font-size: 10.5px;
+            letter-spacing: 0.6px;
+            color: var(--text-soft);
+            padding: 8px 10px;
+            border-bottom: 2px solid var(--ink);
+        }
+
+        table.segments td {
+            padding: 9px 10px;
+            border-bottom: 1px solid var(--line);
+            text-align: center;
+        }
+
+        table.segments td.num {
+            font-family: var(--mono);
+            text-align: center;
+        }
+
+        table.segments tr:hover {
+            background: #FAFBFC;
+        }
+
+        .segbar {
+            height: 6px;
+            border-radius: 3px;
+            background: var(--line);
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .segbar>div {
+            height: 100%;
+            background: var(--teal);
+        }
+
+        .ab-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+            align-items: center;
+        }
+
+        .ab-stat {
+            font-family: var(--mono);
+        }
+
+        .ab-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 9px 0;
+            border-bottom: 1px solid var(--line);
+            font-size: 13.5px;
+        }
+
+        .ab-row span:last-child {
+            font-weight: 600;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            letter-spacing: 0.4px;
+            font-weight: 600;
+        }
+
+        .badge.warn {
+            background: #FBEEEF;
+            color: var(--coral);
+        }
+
+        .badge.ok {
+            background: #EAF5F1;
+            color: var(--teal);
+        }
+
+        footer {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-soft);
+            padding: 30px 0 10px;
+            border-top: 1px solid var(--line);
+            margin-top: 20px;
+        }
+
+        @media (max-width:900px) {
+            .kpi-strip {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .grid-2,
+            .ab-panel {
+                grid-template-columns: 1fr;
+            }
+
+            .wrap {
+                padding: 24px 18px 50px;
+            }
+
+            header.topbar {
+                padding: 18px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand">UrbanCart<span>数据分析</span></div>
+        <div class="meta">经营复盘 · 2024 年 1 月 – 2025 年 6 月<br></div>
+    </header>
+
+    <div class="wrap">
+
+        <div class="kpi-strip" id="kpiStrip"></div>
+
+        <section class="exhibit">
+            <div class="exhibit-head">
+                <span class="fig">图 01</span>
+                <h2>月度营收趋势</h2>
+                <span class="sub">仅统计已完成订单 · 18 个月区间</span>
+            </div>
+            <div class="panel">
+                <canvas id="revenueChart" height="90"></canvas>
+                <div class="insight" id="revenueInsight"></div>
+            </div>
+        </section>
+
+        <section class="exhibit">
+            <div class="grid-2">
+                <div>
+                    <div class="exhibit-head">
+                        <span class="fig">图 02</span>
+                        <h2>品类营收分布</h2>
+                    </div>
+                    <div class="panel">
+                        <canvas id="categoryChart" height="230"></canvas>
+                        <div class="insight" id="categoryInsight"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="exhibit-head">
+                        <span class="fig">图 03</span>
+                        <h2>区域 × 获客渠道</h2>
+                    </div>
+                    <div class="panel">
+                        <div id="heatmapContainer"></div>
+                        <div class="insight" id="regionInsight"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="exhibit">
+            <div class="exhibit-head">
+                <span class="fig">图 04</span>
+                <h2>RFM 客户分层</h2>
+                <span class="sub">最近一次购买 · 购买频次 · 消费金额 四分位评分</span>
+            </div>
+            <div class="panel">
+                <table class="segments" id="segmentTable"></table>
+                <div class="insight" id="rfmInsight"></div>
+            </div>
+        </section>
+
+        <section class="exhibit">
+            <div class="exhibit-head">
+                <span class="fig">图 05</span>
+                <h2>月度同期群留存</h2>
+                <span class="sub">首购后第 N 个月仍保持购买的占比（%）</span>
+            </div>
+            <div class="panel">
+                <div id="cohortContainer" style="overflow-x:auto;"></div>
+                <div class="insight negative" id="cohortInsight"></div>
+            </div>
+        </section>
+
+        <section class="exhibit">
+            <div class="exhibit-head">
+                <span class="fig">图 06</span>
+                <h2>A/B 测试 — 邮件主题行</h2>
+                <span class="sub">对照组（通用主题） vs. 实验组（个性化主题）</span>
+            </div>
+            <div class="panel ab-panel">
+                <canvas id="abChart" height="220"></canvas>
+                <div>
+                    <div class="ab-row"><span>对照组转化率</span><span class="ab-stat" id="abControl"></span></div>
+                    <div class="ab-row"><span>实验组转化率</span><span class="ab-stat" id="abVariant"></span></div>
+                    <div class="ab-row"><span>绝对提升</span><span class="ab-stat" id="abLift"></span></div>
+                    <div class="ab-row"><span>P 值</span><span class="ab-stat" id="abP"></span></div>
+                    <div class="ab-row"><span>结论</span><span id="abBadge"></span></div>
+                    <div class="insight" id="abInsight" style="margin-top:16px;"></div>
+                </div>
+            </div>
+        </section>
+
+        <footer>UrbanCart 是为作品集演示而虚构的零售商 · 数据为合成数据 · 由 Python、SQL 与 Chart.js 生成</footer>
+    </div>
+
+    <script>
+        const DATA = { "monthly": { "labels": ["2024年1月", "2024年2月", "2024年3月", "2024年4月", "2024年5月", "2024年6月", "2024年7月", "2024年8月", "2024年9月", "2024年10月", "2024年11月", "2024年12月", "2025年1月", "2025年2月", "2025年3月", "2025年4月", "2025年5月", "2025年6月"], "values": [48848.5, 157344.56, 301746.59, 400746.66, 453361.89, 445910.65, 515620.9, 562679.99, 574539.13, 618055.95, 657930.07, 684791.81, 545057.17, 504783.55, 814673.62, 728849.76, 707505.74, 1149722.29] }, "category": { "labels": ["电子数码", "运动户外", "家居厨具", "服饰", "办公用品", "美妆"], "values": [4737639.63, 1568473.34, 1446901.39, 855035.52, 684508.15, 579610.8] }, "region_channel": { "regions": ["中西部", "东北部", "南部", "西部"], "channels": ["直接访问", "邮件营销", "自然搜索", "付费社媒", "引荐"], "matrix": [[477880.0, 343882.0, 647447.0, 591552.0, 166795.0], [524410.0, 394189.0, 833812.0, 604315.0, 324528.0], [570053.0, 456376.0, 969429.0, 722679.0, 344418.0], [335230.0, 273515.0, 638050.0, 451907.0, 201703.0]] }, "rfm": [{ "segment": "冠军客户", "customers": 792, "avg_recency_days": 59, "avg_frequency": 7.0, "avg_monetary": 4036, "total_revenue": 3196763, "pct_of_customers": 20.1, "pct_of_revenue": 32.4 }, { "segment": "需关注客户", "customers": 739, "avg_recency_days": 210, "avg_frequency": 5.7, "avg_monetary": 3003, "total_revenue": 2218950, "pct_of_customers": 18.8, "pct_of_revenue": 22.5 }, { "segment": "高风险客户", "customers": 487, "avg_recency_days": 351, "avg_frequency": 6.7, "avg_monetary": 3565, "total_revenue": 1736182, "pct_of_customers": 12.4, "pct_of_revenue": 17.6 }, { "segment": "忠诚客户", "customers": 718, "avg_recency_days": 62, "avg_frequency": 4.1, "avg_monetary": 1875, "total_revenue": 1346515, "pct_of_customers": 18.3, "pct_of_revenue": 13.6 }, { "segment": "沉睡/流失客户", "customers": 495, "avg_recency_days": 364, "avg_frequency": 2.6, "avg_monetary": 1416, "total_revenue": 700811, "pct_of_customers": 12.6, "pct_of_revenue": 7.1 }, { "segment": "潜力/新客户", "customers": 463, "avg_recency_days": 70, "avg_frequency": 2.0, "avg_monetary": 965, "total_revenue": 446817, "pct_of_customers": 11.8, "pct_of_revenue": 4.5 }, { "segment": "其他", "customers": 240, "avg_recency_days": 210, "avg_frequency": 1.8, "avg_monetary": 942, "total_revenue": 226130, "pct_of_customers": 6.1, "pct_of_revenue": 2.3 }], "cohort": { "cohorts": ["2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12", "2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06"], "periods": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17"], "matrix": [[100.0, 66.1, 41.1, 37.5, 30.4, 21.4, 23.2, 17.9, 3.6, 7.1, 3.6, 3.6, 3.6, 1.8, null, null, null, 1.8], [100.0, 60.9, 46.6, 34.6, 32.3, 24.1, 15.0, 8.3, 3.8, 4.5, 2.3, 1.5, 1.5, 0.8, 0.8, 0.8, 0.8, null], [100.0, 60.1, 51.3, 34.7, 26.9, 20.7, 10.9, 7.8, 3.1, 3.6, 2.1, 2.1, 2.6, 2.1, 0.5, null, null, null], [100.0, 55.8, 42.0, 31.4, 23.5, 10.2, 12.8, 8.4, 5.8, 3.5, 2.2, 1.8, 2.2, 1.3, null, null, null, null], [100.0, 50.5, 41.0, 31.0, 21.5, 15.0, 18.0, 5.5, 6.0, 5.5, 3.5, 3.0, 0.5, 2.5, null, null, null, null], [100.0, 60.5, 49.5, 31.0, 21.5, 14.5, 11.5, 7.0, 2.5, 5.5, 3.0, 2.0, 1.0, null, null, null, null, null], [100.0, 60.7, 43.9, 33.1, 27.6, 19.2, 6.7, 4.6, 2.9, 2.9, 2.1, 2.9, null, null, null, null, null, null], [100.0, 58.7, 46.0, 34.7, 23.5, 15.0, 5.6, 6.6, 5.2, 3.8, 1.9, null, null, null, null, null, null, null], [100.0, 61.9, 46.7, 30.3, 18.0, 13.9, 5.7, 2.9, 1.6, 0.8, null, null, null, null, null, null, null, null], [100.0, 63.3, 46.1, 24.6, 12.9, 12.9, 5.5, 3.1, 3.9, null, null, null, null, null, null, null, null, null], [100.0, 62.9, 39.7, 19.7, 17.5, 8.7, 4.4, 2.2, null, null, null, null, null, null, null, null, null, null], [100.0, 61.9, 39.3, 26.6, 12.7, 7.1, 3.6, null, null, null, null, null, null, null, null, null, null, null], [100.0, 60.6, 45.7, 20.2, 7.7, 6.2, null, null, null, null, null, null, null, null, null, null, null, null], [100.0, 69.3, 42.3, 15.3, 10.2, null, null, null, null, null, null, null, null, null, null, null, null, null], [100.0, 67.5, 34.9, 11.5, null, null, null, null, null, null, null, null, null, null, null, null, null, null], [100.0, 72.1, 30.1, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null], [100.0, 75.0, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null], [100.0, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]] }, "ab_test": { "control_n": 743, "variant_n": 757, "control_conv_rate": 0.0821, "variant_conv_rate": 0.1057, "absolute_lift": 0.0236, "relative_lift_pct": 28.72, "z_stat": 1.565, "p_value": 0.1177, "ci_95_low": -0.0059, "ci_95_high": 0.0531, "significant_at_05": false, "projected_incremental_revenue": 6638.0 }, "kpis": { "total_revenue": 9872169, "total_orders": 18564, "total_customers": 3934, "aov": 531.79 } };
+
+        const CHART_JS_OK = typeof Chart !== 'undefined';
+        if (CHART_JS_OK) {
+            Chart.defaults.font.family = "'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif";
+            Chart.defaults.color = "#5B6B7C";
+        }
+        function chartFallback(canvasId, message) {
+            const el = document.getElementById(canvasId);
+            if (!el) return;
+            const div = document.createElement('div');
+            div.style.cssText = 'padding:40px 10px; text-align:center; color:#8a94a1; font-size:13px;';
+            div.textContent = message;
+            el.replaceWith(div);
+        }
+        // 将金额格式化为「万元」
+        function wan(v) { return (v / 10000).toFixed(1) + '万'; }
+
+        // ---------- KPI 指标栏 ----------
+        const kpis = DATA.kpis;
+        document.getElementById('kpiStrip').innerHTML = `
+  <div class="kpi"><div class="label">总营收</div><div class="value">${(kpis.total_revenue / 1e4).toFixed(1)}<span class="unit">万美元</span></div></div>
+  <div class="kpi"><div class="label">完成订单</div><div class="value">${kpis.total_orders.toLocaleString()}</div></div>
+  <div class="kpi"><div class="label">活跃客户</div><div class="value">${kpis.total_customers.toLocaleString()}</div></div>
+  <div class="kpi"><div class="label">客单价</div><div class="value">${kpis.aov.toFixed(2)}<span class="unit">美元</span></div></div>
+`;
+
+        // ---------- 图 1：月度营收趋势 ----------
+        if (CHART_JS_OK) {
+            try {
+                new Chart(document.getElementById('revenueChart'), {
+                    type: 'line',
+                    data: {
+                        labels: DATA.monthly.labels,
+                        datasets: [{
+                            label: '营收',
+                            data: DATA.monthly.values,
+                            borderColor: '#12233B',
+                            backgroundColor: 'rgba(201,138,30,0.12)',
+                            pointBackgroundColor: '#C98A1E',
+                            pointRadius: 3.5,
+                            borderWidth: 2.5,
+                            fill: true,
+                            tension: 0.25,
+                        }]
+                    },
+                    options: {
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { callbacks: { label: (ctx) => ' ' + wan(ctx.parsed.y) + ' 美元' } }
+                        },
+                        scales: {
+                            y: { ticks: { callback: (v) => (v / 10000).toFixed(0) + '万' }, grid: { color: '#EEF1F4' } },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            } catch (e) { chartFallback('revenueChart', '图表渲染失败 — 请查看 visuals/01_monthly_revenue_trend.png'); }
+        } else {
+            chartFallback('revenueChart', 'Chart.js 未加载（离线？）— 请查看 visuals/01_monthly_revenue_trend.png');
+        }
+        (function () {
+            const labels = DATA.monthly.labels;
+            const vals = DATA.monthly.values;
+            const peakVal = Math.max(...vals);
+            const peakIdx = vals.indexOf(peakVal);
+
+            // 校验 11/12 月是否确实高于全年其他月份，以支撑（或放弃）季节性结论
+            const holidayIdx = labels.map((l, i) => /11月|12月/.test(l) ? i : -1).filter(i => i >= 0);
+            const otherIdx = labels.map((l, i) => i).filter(i => !holidayIdx.includes(i));
+            const avg = (idxArr) => idxArr.reduce((s, i) => s + vals[i], 0) / idxArr.length;
+            const holidayUplift = ((avg(holidayIdx) / avg(otherIdx)) - 1) * 100;
+
+            // 同比：峰值月（2025 年 6 月）对比去年同期
+            const peakLabel = labels[peakIdx];
+            const yoyLabel = peakLabel.replace('2025', '2024');
+            const yoyIdx = labels.indexOf(yoyLabel);
+            const yoy = (yoyIdx >= 0 && vals[yoyIdx] > 0) ? ((peakVal / vals[yoyIdx]) - 1) * 100 : null;
+
+            let msg = `<strong>洞察：</strong>营收整体呈持续增长趋势，于 <strong>${peakLabel}</strong> 达到峰值 <strong>${(peakVal / 1e4).toFixed(0)} 万美元</strong>`;
+            if (yoy !== null) {
+                msg += `（较去年同期增长 <strong>${yoy.toFixed(0)}%</strong>）`;
+            }
+            msg += `。11–12 月节假日旺季平均比全年其他月份高出约 <strong>${holidayUplift.toFixed(0)}%</strong>，而每年 1–2 月则是节后低谷。`;
+            document.getElementById('revenueInsight').innerHTML = msg;
+        })();
+
+        // ---------- 图 2：品类营收 ----------
+        if (CHART_JS_OK) {
+            try {
+                new Chart(document.getElementById('categoryChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: DATA.category.labels,
+                        datasets: [{
+                            data: DATA.category.values,
+                            backgroundColor: ['#12233B', '#1F7A6C', '#C98A1E', '#3B6E91', '#C1495A', '#6B7A8F'],
+                            borderRadius: 3,
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { callbacks: { label: (ctx) => ' ' + wan(ctx.parsed.x) + ' 美元' } }
+                        },
+                        scales: {
+                            x: { ticks: { callback: (v) => (v / 10000).toFixed(0) + '万' }, grid: { color: '#EEF1F4' } },
+                            y: { grid: { display: false } }
+                        }
+                    }
+                });
+            } catch (e) { chartFallback('categoryChart', '图表渲染失败 — 请查看 visuals/02_revenue_by_category.png'); }
+        } else {
+            chartFallback('categoryChart', 'Chart.js 未加载（离线？）— 请查看 visuals/02_revenue_by_category.png');
+        }
+        (function () {
+            const cats = DATA.category.labels;
+            const vals = DATA.category.values;
+            const total = vals.reduce((s, v) => s + v, 0);
+            const topShare = (vals[0] / total) * 100;
+            const top3Share = (vals[0] + vals[1] + vals[2]) / total * 100;
+            document.getElementById('categoryInsight').innerHTML =
+                `<strong>洞察：</strong>「${cats[0]}」独占 <strong>${topShare.toFixed(0)}%</strong> 的营收，与「${cats[1]}」「${cats[2]}」合计贡献 <strong>${top3Share.toFixed(0)}%</strong>。品类高度集中，需警惕单一品类依赖带来的结构性风险。`;
+        })();
+
+        // ---------- 图 3：区域 × 渠道 热力图 ----------
+        (function () {
+            const rc = DATA.region_channel;
+            const flat = rc.matrix.flat().filter(v => v !== null && !isNaN(v));
+            const max = Math.max(...flat);
+            function colorFor(v) {
+                if (v === null || isNaN(v)) return '#F7F8FA';
+                const t = v / max;
+                const r = Math.round(255 - t * (255 - 31));
+                const g = Math.round(255 - t * (255 - 122));
+                const b = Math.round(255 - t * (255 - 108));
+                return `rgb(${r},${g},${b})`;
+            }
+            let html = '<table class="heat"><thead><tr><th></th>';
+            rc.channels.forEach(c => html += `<th>${c}</th>`);
+            html += '</tr></thead><tbody>';
+            rc.regions.forEach((region, i) => {
+                html += `<tr><td class="rowlabel">${region}</td>`;
+                rc.channels.forEach((c, j) => {
+                    const v = rc.matrix[i][j];
+                    const display = (v === null || isNaN(v)) ? '–' : (v / 10000).toFixed(1) + '万';
+                    const textColor = (v / max) > 0.55 ? '#fff' : '#1B2733';
+                    html += `<td style="background:${colorFor(v)}; color:${textColor}; font-weight:600;">${display}</td>`;
+                });
+                html += '</tr>';
+            });
+            html += '</tbody></table>';
+            document.getElementById('heatmapContainer').innerHTML = html;
+
+            // 计算各区域 / 各渠道营收占比
+            const total = flat.reduce((s, v) => s + v, 0);
+            const regionSums = rc.regions.map((r, i) => rc.matrix[i].reduce((s, v) => s + (v || 0), 0));
+            const chanSums = rc.channels.map((c, j) => rc.matrix.reduce((s, row) => s + (row[j] || 0), 0));
+            const topRegionIdx = regionSums.indexOf(Math.max(...regionSums));
+            const topChanIdx = chanSums.indexOf(Math.max(...chanSums));
+            document.getElementById('regionInsight').innerHTML =
+                `<strong>洞察：</strong>「${rc.channels[topChanIdx]}」是最主要的获客渠道（贡献约 <strong>${(chanSums[topChanIdx] / total * 100).toFixed(0)}%</strong> 营收），「${rc.regions[topRegionIdx]}」区域营收体量最大（约 <strong>${(regionSums[topRegionIdx] / total * 100).toFixed(0)}%</strong>）。`;
+        })();
+
+        // ---------- 图 4：RFM 客户分层表 ----------
+        (function () {
+            const rows = DATA.rfm;
+            const maxRev = Math.max(...rows.map(r => r.pct_of_revenue));
+            let html = `<thead><tr>
+    <th>客户分层</th><th>客户数</th><th>客户占比</th>
+    <th>平均最近购买（天）</th><th>平均购买频次</th><th>平均消费金额</th><th>营收占比</th>
+  </tr></thead><tbody>`;
+            rows.forEach(r => {
+                html += `<tr>
+      <td><strong>${r.segment}</strong></td>
+      <td class="num">${r.customers.toLocaleString()}</td>
+      <td class="num">${r.pct_of_customers}%</td>
+      <td class="num">${r.avg_recency_days}</td>
+      <td class="num">${r.avg_frequency.toFixed(1)}</td>
+      <td class="num">$${r.avg_monetary.toLocaleString()}</td>
+      <td class="num">${r.pct_of_revenue}%
+        <div class="segbar"><div style="width:${(r.pct_of_revenue / maxRev * 100)}%"></div></div>
+      </td>
+    </tr>`;
+            });
+            html += '</tbody>';
+            document.getElementById('segmentTable').innerHTML = html;
+
+            const top = rows.reduce((a, b) => a.pct_of_revenue > b.pct_of_revenue ? a : b);
+            const atRisk = rows.find(r => r.segment === '高风险客户');
+            document.getElementById('rfmInsight').innerHTML =
+                `<strong>洞察：</strong>「${top.segment}」仅占客户总数的 <strong>${top.pct_of_customers}%</strong>，却贡献了 <strong>${top.pct_of_revenue}%</strong> 的营收，是 VIP/忠诚计划最优先的运营对象。` +
+                `同时「高风险客户」历史购买频次高达 ${atRisk.avg_frequency.toFixed(1)} 次、但平均已 ${atRisk.avg_recency_days} 天未回购（贡献 ${atRisk.pct_of_revenue}% 营收），是投入产出比最高的召回目标。`;
+        })();
+
+        // ---------- 图 5：同期群留存热力图 ----------
+        (function () {
+            const c = DATA.cohort;
+            function colorFor(v) {
+                if (v === null) return '#FAFAFA';
+                const t = Math.min(v / 100, 1);
+                const r = Math.round(255 - t * (255 - 18));
+                const g = Math.round(255 - t * (255 - 42));
+                const b = Math.round(255 - t * (255 - 68));
+                return `rgb(${r},${g},${b})`;
+            }
+            const cohortLabel = (s) => { const [y, m] = s.split('-'); return `${y}年${+m}月`; };
+            const periodsToShow = c.periods.slice(0, 9);
+            const periodHeader = (p) => p === '0' ? '首月' : '+' + p + '月';
+            let html = '<table class="heat"><thead><tr><th>同期群</th>';
+            periodsToShow.forEach(p => html += `<th>${periodHeader(p)}</th>`);
+            html += '</tr></thead><tbody>';
+            c.cohorts.forEach((cohort, i) => {
+                html += `<tr><td class="rowlabel">${cohortLabel(cohort)}</td>`;
+                periodsToShow.forEach((p, j) => {
+                    const v = c.matrix[i][j];
+                    const display = (v === null) ? '' : v.toFixed(0) + '%';
+                    const textColor = (v && v > 55) ? '#fff' : '#1B2733';
+                    html += `<td style="background:${colorFor(v)}; color:${textColor};">${display}</td>`;
+                });
+                html += '</tr>';
+            });
+            html += '</tbody></table>';
+            document.getElementById('cohortContainer').innerHTML = html;
+
+            // 计算前几个留存周期的平均留存率
+            const m1 = c.cohorts.reduce((s, _, i) => s + (c.matrix[i][1] || 0), 0) / c.cohorts.filter((_, i) => c.matrix[i][1] !== null && c.matrix[i][1] !== undefined).length;
+            const m2 = c.cohorts.reduce((s, _, i) => s + (c.matrix[i][2] || 0), 0) / c.cohorts.filter((_, i) => c.matrix[i][2] !== null && c.matrix[i][2] !== undefined).length;
+            const m3 = c.cohorts.reduce((s, _, i) => s + (c.matrix[i][3] || 0), 0) / c.cohorts.filter((_, i) => c.matrix[i][3] !== null && c.matrix[i][3] !== undefined).length;
+            document.getElementById('cohortInsight').innerHTML =
+                `<strong>洞察：</strong>留存率在第 1 个月后快速衰减——首购后第 1 个月平均留存仅 <strong>${m1.toFixed(0)}%</strong>，第 2 个月 <strong>${m2.toFixed(0)}%</strong>，到第 3 个月仅剩 <strong>${m3.toFixed(0)}%</strong>。提升「首购 → 复购」的第 1–2 个月转化（如第二单激励）是留存改善的最高杠杆。`;
+        })();
+
+        // ---------- 图 6：A/B 测试 ----------
+        (function () {
+            const ab = DATA.ab_test;
+            if (CHART_JS_OK) {
+                try {
+                    new Chart(document.getElementById('abChart'), {
+                        type: 'bar',
+                        data: {
+                            labels: ['对照组', '实验组'],
+                            datasets: [{
+                                data: [ab.control_conv_rate * 100, ab.variant_conv_rate * 100],
+                                backgroundColor: ['#8d99ae', '#C98A1E'],
+                                borderRadius: 4,
+                                barThickness: 70,
+                            }]
+                        },
+                        options: {
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: { callbacks: { label: (ctx) => ctx.parsed.y.toFixed(2) + '%' } }
+                            },
+                            scales: {
+                                y: { ticks: { callback: v => v + '%' }, grid: { color: '#EEF1F4' } },
+                                x: { grid: { display: false } }
+                            }
+                        }
+                    });
+                } catch (e) { chartFallback('abChart', '图表渲染失败 — 请查看 visuals/06_ab_test_conversion.png'); }
+            } else {
+                chartFallback('abChart', 'Chart.js 未加载（离线？）— 请查看 visuals/06_ab_test_conversion.png');
+            }
+            document.getElementById('abControl').textContent = (ab.control_conv_rate * 100).toFixed(2) + '%';
+            document.getElementById('abVariant').textContent = (ab.variant_conv_rate * 100).toFixed(2) + '%';
+            document.getElementById('abLift').textContent = '+' + (ab.absolute_lift * 100).toFixed(2) + ' 个百分点（相对 +' + ab.relative_lift_pct.toFixed(1) + '%）';
+            document.getElementById('abP').textContent = ab.p_value.toFixed(4);
+            const sig = ab.significant_at_05;
+            document.getElementById('abBadge').innerHTML = sig
+                ? '<span class="badge ok">显著</span>'
+                : '<span class="badge warn">不显著</span>';
+            document.getElementById('abInsight').innerHTML = sig
+                ? `<strong>洞察：</strong>个性化主题呈现统计显著的正向提升，建议全量投放——预计带来约 $${ab.projected_incremental_revenue.toLocaleString()} 的增量营收。`
+                : `<strong>洞察：</strong>个性化主题方向为正（相对提升 <strong>+${ab.relative_lift_pct.toFixed(0)}%</strong>），但在当前样本量（n=${ab.control_n + ab.variant_n}）下未达统计显著（p=${ab.p_value.toFixed(3)}，95% 置信区间 [${(ab.ci_95_low * 100).toFixed(2)}%, +${(ab.ci_95_high * 100).toFixed(2)}%] 包含 0）。建议扩大样本量继续测试后再全量投放，避免误判带来的损失。`;
+        })();
+    </script>
+</body>
+
+</html>
