@@ -30,10 +30,10 @@
 ## Tech stack 技术栈
 ---
 
-Python（pandas、numpy、scipy、matplotlib、seaborn）——数据生成、清洗、统计、图表
-SQL（SQLite）——模式设计、连接、CTE、窗口函数、子查询
-HTML/CSS/JS + Chart.js — 交互式仪表板
-统计学——基于四分位数的分割、双比例 z 检验、置信区间
+- Python（pandas、numpy、scipy、matplotlib、seaborn）——数据生成、清洗、统计、图表
+- SQL（SQLite）——模式设计、连接、CTE、窗口函数、子查询
+- HTML/CSS/JS + Chart.js — 交互式仪表板
+- 统计学——基于四分位数的分割、双比例 z 检验、置信区间
 
 ---
 
